@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriCare AI | Smart Health Food Advisor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <div class="page-shell">
+        <header class="hero glass">
+            <div class="hero-left">
+                <div class="tag">AI-Powered Health Nutrition Assistant</div>
+                <h1>NutriCare AI</h1>
+                <p class="hero-sub">
+                    Analyze foods using text or image, personalize advice by disease/condition,
+                    and get direct diet suggestions without entering any food.
+                </p>
+
+                <div class="hero-badges">
+                    <span>Food Analysis</span>
+                    <span>Disease-Aware</span>
+                    <span>Image + Text Input</span>
+                    <span>Diet Suggestion</span>
+                </div>
+            </div>
+
+            <div class="hero-right">
+                <div class="status-card">
+                    <p class="mini-label">Current Condition</p>
+                    <h3>
+                        {% if current_disease %}
+                            {{ current_disease }}
+                        {% else %}
+                            Not Set
+                        {% endif %}
+                    </h3>
+                    <p class="mini-muted">
+                        Recommendations are based on the currently saved disease/condition.
+                    </p>
+                </div>
+            </div>
+        </header>
+
+        <section class="stats-grid">
+            <div class="stat-card glass">
+                <div class="stat-icon">🩺</div>
+                <div>
+                    <p class="stat-label">Disease Profile</p>
+                    <h3>{% if current_disease %}Saved{% else %}Empty{% endif %}</h3>
+                </div>
+            </div>
+
+            <div class="stat-card glass">
+                <div class="stat-icon">🥗</div>
+                <div>
+                    <p class="stat-label">Food Input</p>
+                    <h3>Text + Image</h3>
+                </div>
+            </div>
+
+            <div class="stat-card glass">
+                <div class="stat-icon">📊</div>
+                <div>
+                    <p class="stat-label">Output</p>
+                    <h3>Nutrition + Advice</h3>
+                </div>
+            </div>
+
+            <div class="stat-card glass">
+                <div class="stat-icon">⚡</div>
+                <div>
+                    <p class="stat-label">Extra Mode</p>
+                    <h3>Diet Only</h3>
+                </div>
+            </div>
+        </section>
+
+        <main class="main-grid">
+            <section class="left-column">
+                <div class="panel glass">
+                    <div class="section-head">
+                        <div>
+                            <p class="eyebrow">Step 1</p>
+                            <h2>Set Disease / Condition</h2>
+                        </div>
+                        <span class="pill">
+                            {% if current_disease %}Active{% else %}Not Set{% endif %}
+                        </span>
+                    </div>
+
+                    <form action="/set_disease" method="post" class="stack-form">
+                        <label class="input-label">Health condition</label>
+                        <input
+                            type="text"
+                            name="disease"
+                            placeholder="Example: fever, diabetes, thyroid, kidney disease, acidity, PCOS"
+                            value="{{ current_disease }}"
+                        >
+                        <button type="submit" class="btn btn-primary">Save Disease</button>
+                    </form>
+
+                    <div class="action-grid">
+                        <form action="/reset_disease" method="post">
+                            <button type="submit" class="btn btn-warning">Reset Disease Only</button>
+                        </form>
+
+                        <form action="/reset_all" method="post">
+                            <button type="submit" class="btn btn-danger">Reset All Data</button>
+                        </form>
+                    </div>
+
+                    <div class="info-banner">
+                        <div class="info-dot"></div>
+                        <p>
+                            <strong>Current disease/condition:</strong>
+                            {{ current_disease if current_disease else "Not set" }}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="panel glass">
+                    <div class="section-head">
+                        <div>
+                            <p class="eyebrow">Step 2</p>
+                            <h2>Get Diet Suggestion</h2>
+                        </div>
+                        <span class="pill soft">No Food Needed</span>
+                    </div>
+
+                    <form action="/diet_suggestion" method="post" class="stack-form">
+                        <p class="mini-muted">
+                            Get direct advice on what to eat and what to avoid based only on your saved disease/condition.
+                        </p>
+                        <button type="submit" class="btn btn-primary">What Should I Eat?</button>
+                    </form>
+                </div>
+
+                <div class="panel glass">
+                    <div class="section-head">
+                        <div>
+                            <p class="eyebrow">Step 3</p>
+                            <h2>Analyze by Food Name</h2>
+                        </div>
+                        <span class="pill soft">Quick Input</span>
+                    </div>
+
+                    <form action="/analyze_text" method="post" class="stack-form">
+                        <label class="input-label">Food name</label>
+                        <input type="text" name="food_name" placeholder="Enter any food name">
+                        <button type="submit" class="btn btn-primary">Analyze Text Food</button>
+                    </form>
+                </div>
+
+                <div class="panel glass">
+                    <div class="section-head">
+                        <div>
+                            <p class="eyebrow">Step 4</p>
+                            <h2>Analyze by Food Image</h2>
+                        </div>
+                        <span class="pill soft">Visual Input</span>
+                    </div>
+
+                    <form action="/analyze_image" method="post" enctype="multipart/form-data" class="stack-form">
+                        <label class="upload-box">
+                            <input type="file" name="food_image" accept="image/*">
+                            <span class="upload-icon">📷</span>
+                            <span class="upload-title">Upload food image</span>
+                            <span class="upload-sub">PNG, JPG, JPEG, WEBP supported</span>
+                        </label>
+                        <button type="submit" class="btn btn-primary">Upload & Analyze Image</button>
+                    </form>
+                </div>
+            </section>
+
+            <section class="right-column">
+                {% if result %}
+                <div class="panel glass result-panel">
+                    <div class="section-head">
+                        <div>
+                            <p class="eyebrow">AI Output</p>
+                            <h2>Analysis Result</h2>
+                        </div>
+                        <span class="live-dot">Live</span>
+                    </div>
+
+                    {% if result.error %}
+                        <div class="alert error-box">
+                            <div class="alert-icon">⚠️</div>
+                            <div>
+                                <h3>Error</h3>
+                                <p>{{ result.error }}</p>
+                            </div>
+                        </div>
+
+                        {% if result.image_path %}
+                            <div class="preview-wrap">
+                                <img src="{{ result.image_path }}" alt="Uploaded image">
+                            </div>
+                        {% endif %}
+
+                    {% elif result.message %}
+                        <div class="alert success-box">
+                            <div class="alert-icon">✅</div>
+                            <div>
+                                <h3>Success</h3>
+                                <p>{{ result.message }}</p>
+                            </div>
+                        </div>
+
+                    {% elif result.mode == "diet_only" %}
+                        <div class="reason-box">
+                            <p class="mini-label">Condition</p>
+                            <h3>{{ result.disease }}</h3>
+                            <p>{{ result.diet_summary }}</p>
+                        </div>
+
+                        <div class="suggestion-grid">
+                            <div class="suggestion-card suggestion-eat">
+                                <div class="suggestion-title-wrap">
+                                    <span class="suggestion-icon">✅</span>
+                                    <div>
+                                        <p class="mini-label">Recommended</p>
+                                        <h3>What To Eat</h3>
+                                    </div>
+                                </div>
+
+                                <ul class="suggestion-list">
+                                    {% for item in result.what_to_eat %}
+                                        <li>{{ item }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+
+                            <div class="suggestion-card suggestion-avoid">
+                                <div class="suggestion-title-wrap">
+                                    <span class="suggestion-icon">⛔</span>
+                                    <div>
+                                        <p class="mini-label">Avoid / Limit</p>
+                                        <h3>What Not To Eat</h3>
+                                    </div>
+                                </div>
+
+                                <ul class="suggestion-list">
+                                    {% for item in result.what_to_avoid %}
+                                        <li>{{ item }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="alternatives-box">
+                            <div class="section-mini-head">
+                                <p class="mini-label">Healthy Habits</p>
+                                <h3>Best Habits</h3>
+                            </div>
+
+                            <div class="chip-list">
+                                {% for item in result.best_habits %}
+                                    <span class="alt-chip">{{ item }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="advice-grid" style="margin-top:18px;">
+                            <div class="advice-card">
+                                <p class="mini-label">Breakfast</p>
+                                <h4>{{ result.sample_meal_plan.breakfast }}</h4>
+                            </div>
+                            <div class="advice-card">
+                                <p class="mini-label">Lunch</p>
+                                <h4>{{ result.sample_meal_plan.lunch }}</h4>
+                            </div>
+                            <div class="advice-card">
+                                <p class="mini-label">Dinner</p>
+                                <h4>{{ result.sample_meal_plan.dinner }}</h4>
+                            </div>
+                            <div class="advice-card">
+                                <p class="mini-label">Snacks</p>
+                                <h4>{{ result.sample_meal_plan.snacks }}</h4>
+                            </div>
+                        </div>
+
+                    {% else %}
+                        {% if result.image_path %}
+                            <div class="preview-wrap">
+                                <img src="{{ result.image_path }}" alt="Uploaded image">
+                            </div>
+                        {% endif %}
+
+                        <div class="food-header">
+                            <div>
+                                <p class="mini-label">Detected Food</p>
+                                <h3>{{ result.food_name }}</h3>
+                            </div>
+
+                            <div class="recommendation-badge
+                                {% if result.recommendation|lower == 'avoid' or 'rarely' in result.recommendation|lower %}
+                                    badge-danger
+                                {% elif 'moderation' in result.recommendation|lower or 'limit' in result.recommendation|lower %}
+                                    badge-warning
+                                {% else %}
+                                    badge-success
+                                {% endif %}
+                            ">
+                                {{ result.recommendation }}
+                            </div>
+                        </div>
+
+                        <div class="nutrition-grid">
+                            <div class="nutrition-card">
+                                <span>Calories</span>
+                                <strong>{{ result.nutrition.calories }}</strong>
+                            </div>
+                            <div class="nutrition-card">
+                                <span>Protein</span>
+                                <strong>{{ result.nutrition.protein }}</strong>
+                            </div>
+                            <div class="nutrition-card">
+                                <span>Carbs</span>
+                                <strong>{{ result.nutrition.carbs }}</strong>
+                            </div>
+                            <div class="nutrition-card">
+                                <span>Fat</span>
+                                <strong>{{ result.nutrition.fat }}</strong>
+                            </div>
+                            <div class="nutrition-card">
+                                <span>Fiber</span>
+                                <strong>{{ result.nutrition.fiber }}</strong>
+                            </div>
+                            <div class="nutrition-card">
+                                <span>Sugar</span>
+                                <strong>{{ result.nutrition.sugar }}</strong>
+                            </div>
+                            <div class="nutrition-card">
+                                <span>Sodium</span>
+                                <strong>{{ result.nutrition.sodium }}</strong>
+                            </div>
+                        </div>
+
+                        <div class="advice-grid">
+                            <div class="advice-card">
+                                <p class="mini-label">Recommendation</p>
+                                <h4>{{ result.recommendation }}</h4>
+                            </div>
+                            <div class="advice-card">
+                                <p class="mini-label">Suggested Quantity</p>
+                                <h4>{{ result.quantity }}</h4>
+                            </div>
+                            <div class="advice-card">
+                                <p class="mini-label">Weekly Frequency</p>
+                                <h4>{{ result.weekly_frequency }}</h4>
+                            </div>
+                        </div>
+
+                        <div class="reason-box">
+                            <p class="mini-label">Why this advice?</p>
+                            <p>{{ result.reason }}</p>
+                        </div>
+
+                        <div class="suggestion-grid">
+                            <div class="suggestion-card suggestion-eat">
+                                <div class="suggestion-title-wrap">
+                                    <span class="suggestion-icon">✅</span>
+                                    <div>
+                                        <p class="mini-label">Recommended For You</p>
+                                        <h3>What To Eat</h3>
+                                    </div>
+                                </div>
+
+                                <ul class="suggestion-list">
+                                    {% for item in result.what_to_eat %}
+                                        <li>{{ item }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+
+                            <div class="suggestion-card suggestion-avoid">
+                                <div class="suggestion-title-wrap">
+                                    <span class="suggestion-icon">⛔</span>
+                                    <div>
+                                        <p class="mini-label">Limit / Avoid</p>
+                                        <h3>What Not To Eat</h3>
+                                    </div>
+                                </div>
+
+                                <ul class="suggestion-list">
+                                    {% for item in result.what_to_avoid %}
+                                        <li>{{ item }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="alternatives-box">
+                            <div class="section-mini-head">
+                                <p class="mini-label">Smart Swap</p>
+                                <h3>Better Alternatives</h3>
+                            </div>
+
+                            <div class="chip-list">
+                                {% for item in result.better_alternatives %}
+                                    <span class="alt-chip">{{ item }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+                {% else %}
+                <div class="panel glass empty-state">
+                    <div class="empty-icon">✨</div>
+                    <h2>No Analysis Yet</h2>
+                    <p>
+                        Save your disease/condition and then first check what you should eat,
+                        or analyze a food by text or image.
+                    </p>
+                </div>
+                {% endif %}
+
+                <div class="panel glass">
+                    <div class="section-head">
+                        <div>
+                            <p class="eyebrow">Memory</p>
+                            <h2>Recent History</h2>
+                        </div>
+                        <span class="pill soft">Latest First</span>
+                    </div>
+
+                    {% if history %}
+                        <div class="history-list">
+                            {% for item in history %}
+                                <div class="history-card">
+                                    <div class="history-top">
+                                        <div>
+                                            <p class="mini-label">Food</p>
+                                            <h3>{{ item[0] }}</h3>
+                                        </div>
+                                        <span class="history-type">{{ item[6] }}</span>
+                                    </div>
+
+                                    <div class="history-meta">
+                                        <span><strong>Disease:</strong> {{ item[1] if item[1] else "None" }}</span>
+                                        <span><strong>Recommendation:</strong> {{ item[2] }}</span>
+                                    </div>
+
+                                    <div class="history-body">
+                                        <p><strong>Quantity:</strong> {{ item[3] }}</p>
+                                        <p><strong>Times/week:</strong> {{ item[4] }}</p>
+                                        <p><strong>Reason:</strong> {{ item[5] }}</p>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty-history">
+                            <p>No history yet. Start with your first analysis.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>
